@@ -21,19 +21,56 @@ def Ukkonen_alog(text:str):
     for i in range(length):
         no_phase = i+1
         for j in range(i+1):
-            no_extension = 0
+            no_extension = j
             #这里要做extension 根据三个rule 然后更新完全部的之后 phase + 1 ， 这里devar维护的时候需要每次更新一次 手动更新一下 no_extension
-            curr = ro
+            curr_node = root
+            compare_pos = j
+            while compare_pos <= i:
+                curr_char = text[compare_pos]
+                if curr_char not in curr_node.children:
+                    new_node = Node(no_node)
+                    no_node = no_node +1
+                    new_node.parent = curr_node #这里写root还是curr
+                    new_node.start = j
+                    new_node.end = i
+                    curr_node.children[curr_char] = new_node
+                    break
+                child = curr_node.children[curr_char]
+                edge_pos = child.start
+                while compare_pos<= i and edge_pos<= end: #一会回来看一下是< 还是 <=
+                    if text[compare_pos] == text[edge_pos]:
+                        compare_pos += 1
+                        edge_pos += 1
+                    else:
+                        #这里发生mismatching：
+                        #我们优先处理regular形式 目前不考虑 alternative形式：
+                        #如果是regular的话 貌似是先创建了俩node
+                        old_parent = curr_node.parent
+                        old_start = curr_node.start
+                        old_end = curr_node.end
+                        new_node = Node(no_node)
+                        no_node += 1
+                        new_node.parent = old_parent
+                        new_node.start = old_start
+                        new_node.end = edge_pos-1
+                        new_node.children[text[edge_pos]] = curr_node
+                        curr_node.parent.children[text[old_start]] = new_node
+                        curr_node.parent = new_node
+                        curr_node.start = edge_pos
+                        curr_node.end = old_end
+                        leaf_node = Node(no_node)
+                        no_node  = no_node +1
+                        new_node.children[text[compare_pos]] = leaf_node
+                        leaf_node.parent = new_node
+                        leaf_node.start = compare_pos
+                        leaf_node.end = i
+                        break
+                        #啥都没有 发生rule3 直接skip就好
+                if compare_pos > i:
+                    break
+                
 
-google
-第一轮我先从根节点开始走 
-然后我创建一个node 这个代表root
-然后我要往下走 
-走的时候我想创建一个leaf
-然后我从root到这条leaf 此时的边是a 然后本身这个节点是 leaf 然后 parent 是root number+1就好 
-所以现在点是在于 start 和 end 的index表示的是这个当前节点 她从parent节点 也就是他的入边 所代表的字符串 
-然后根据不同的 key value 也就是 children中的 不同的 char 我们去做mapping 然后找到他的不同的子节点 然后找到自己额点 
-以后 我们需要 根据 下一个字符串 再往下走
+
 
 
 text = "google$"
